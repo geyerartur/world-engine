@@ -42,7 +42,9 @@ jobs:
 
       - name: Configure Release build (Windows / MinGW)
         if: runner.os == 'Windows'
-        run: alr exec -- cmake --preset release -DCMAKE_C_COMPILER=gcc
+        shell: bash
+        working-directory: src/engine
+        run: alr exec -- bash -c 'cd ../.. && cmake --preset release -DCMAKE_C_COMPILER=gcc'
 
       - name: Configure Release build
         if: runner.os != 'Windows'
