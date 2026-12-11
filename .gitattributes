@@ -1,2 +1,19 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+* text=auto eol=lf
+
+*.adb text eol=lf
+*.ads text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.gpr text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+*.dll binary
+*.so binary
+*.dylib binary
+*.a binary
+*.lib binary
+*.o binary
+*.exe binary
