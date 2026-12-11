@@ -1,0 +1,82 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and test release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ada toolchain
+        uses: alire-project/alr-install@v2
+        with:
+          crates: gnat_native gprbuild
+
+      - name: Configure Release build
+        run: cmake --preset release
+
+      - name: Build
+        run: cmake --build --preset release --parallel
+
+      - name: Run tests
+        run: ctest --preset release
+
+      - name: Assemble release archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="world-engine-${GITHUB_REF_NAME}-linux-x86_64"
+          staging="dist/${package}"
+          cmake -E make_directory "${staging}/include"
+          cmake -E copy "build/release/final/libworld_engine.so" "${staging}/"
+          cmake -E copy_directory include "${staging}/include"
+          cmake -E copy README.md LICENSE "${staging}/"
+          cd dist
+          cmake -E tar cfv "${package}.zip" --format=zip "${package}"
+          sha256sum "${package}.zip" > "${package}.zip.sha256"
+
+      - name: Upload release assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-x86_64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download release assets
+        uses: actions/download-artifact@v4
+        with:
+          name: release-linux-x86_64
+          path: dist
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: World Engine ${{ github.ref_name }}
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: dist/*
+          fail_on_unmatched_files: true
