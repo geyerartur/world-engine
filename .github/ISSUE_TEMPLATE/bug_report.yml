@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a bug or unexpected simulation behavior.
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: Description
+      description: Describe the problem.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Reproduction steps
+      description: How can we reproduce this issue?
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Environment
+      description: OS, compiler version, library version, etc.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Additional information
+    validations:
+      required: false
