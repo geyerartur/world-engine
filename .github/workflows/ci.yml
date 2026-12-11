@@ -22,6 +22,7 @@ jobs:
         uses: alire-project/alr-install@v2
         with:
           crates: gnat_native gprbuild
+          clean: false
 
       - name: Configure CMake
         run: cmake -S . -B build

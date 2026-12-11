@@ -1,9 +1,8 @@
-#include <stdio.h>
-
 #include "world_engine/world_engine.h"
 
-int main(void)
-{
+#include <stdio.h>
+
+int main(void) {
     const int abi_version = world_engine_abi_version();
     if (abi_version != 1) {
         fprintf(stderr, "unexpected ABI version: %d\n", abi_version);

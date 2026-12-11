@@ -25,6 +25,7 @@ jobs:
         uses: alire-project/alr-install@v2
         with:
           crates: gnat_native gprbuild
+          clean: false
 
       - name: Configure Release build
         run: cmake --preset release
