@@ -14,8 +14,21 @@ concurrency:
 
 jobs:
   build:
-    name: Build and test release
-    runs-on: ubuntu-latest
+    name: Build and test (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            library: libworld_engine.so
+          - os: windows-latest
+            platform: windows
+            library: libworld_engine.dll
+          - os: macos-latest
+            platform: macos
+            library: libworld_engine.dylib
 
     steps:
       - name: Checkout
@@ -27,7 +40,12 @@ jobs:
           crates: gnat_native gprbuild
           clean: false
 
+      - name: Configure Release build (Windows / MinGW)
+        if: runner.os == 'Windows'
+        run: alr exec -- cmake --preset release -DCMAKE_C_COMPILER=gcc
+
       - name: Configure Release build
+        if: runner.os != 'Windows'
         run: cmake --preset release
 
       - name: Build
@@ -40,20 +58,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          package="world-engine-${GITHUB_REF_NAME}-linux-x86_64"
+          arch="$(uname -m)"
+          case "${arch}" in
+            AMD64|x86_64) arch="x86_64" ;;
+            arm64|aarch64) arch="arm64" ;;
+          esac
+          package="world-engine-${GITHUB_REF_NAME}-${{ matrix.platform }}-${arch}"
           staging="dist/${package}"
           cmake -E make_directory "${staging}/include"
-          cmake -E copy "build/release/final/libworld_engine.so" "${staging}/"
+          cmake -E copy "build/release/final/${{ matrix.library }}" "${staging}/"
           cmake -E copy_directory include "${staging}/include"
           cmake -E copy README.md LICENSE "${staging}/"
           cd dist
           cmake -E tar cfv "${package}.zip" --format=zip "${package}"
-          sha256sum "${package}.zip" > "${package}.zip.sha256"
+          cmake -E sha256sum "${package}.zip" > "${package}.zip.sha256"
 
       - name: Upload release assets
         uses: actions/upload-artifact@v4
         with:
-          name: release-linux-x86_64
+          name: release-${{ matrix.platform }}
           path: dist/*
           if-no-files-found: error
           retention-days: 1
@@ -69,8 +92,9 @@ jobs:
       - name: Download release assets
         uses: actions/download-artifact@v4
         with:
-          name: release-linux-x86_64
+          pattern: release-*
           path: dist
+          merge-multiple: true
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
