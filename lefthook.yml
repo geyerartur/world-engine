@@ -1,7 +1,30 @@
 pre-commit:
-  parallel: true
+  parallel: false
   commands:
     clang-format:
       glob: "*.{c,h}"
       run: clang-format -i {staged_files}
       stage_fixed: true
+    diff-check:
+      run: git diff --cached --check
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: >-
+        grep -Eq '^(Merge .+|Revert ".+"|(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([[:alnum:]._/-]+\))?!?: .+)' {1}
+
+pre-push:
+  commands:
+    build-and-test:
+      run: cmake --preset debug && cmake --build --preset debug --parallel && ctest --preset debug
+
+post-merge:
+  commands:
+    configure-debug:
+      run: cmake --preset debug
+
+post-checkout:
+  commands:
+    configure-debug:
+      run: 'if [ "{3}" = "1" ]; then cmake --preset debug; fi'

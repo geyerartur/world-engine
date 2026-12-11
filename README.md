@@ -26,19 +26,23 @@ World Engine is implemented in Ada and exposes a C-compatible API.
 
 Requirements:
 
+- CMake 3.20 or newer
 - GNAT
 - GPRbuild
 - Alire
 
 ```bash
-alr build
+cmake -S . -B build
+cmake --build build --parallel
 ```
+
+CMake uses Alire/GPRbuild to compile the Ada engine as a position-independent static library, then links it into the platform's shared library. The final library is placed in the active CMake build directory's `final/` subdirectory (for example, `build/final/libworld_engine.dll` with MinGW, `build/final/libworld_engine.so` on Linux, or `build/final/libworld_engine.dylib` on macOS).
 
 ## Usage
 
-The public C API is provided through `include/world_engine.h`.
+The public C API is declared in `include/world_engine/world_engine.h`. The C functions are wrappers around Ada-exported backend functions. The current placeholder lifecycle functions return zero for success; engine state management is not implemented yet.
 
-Documentation and usage examples will be added as the API stabilizes.
+Applications link to the shared library and call `world_engine_abi_version`, `world_engine_initialize`, and `world_engine_shutdown`.
 
 ## License
 

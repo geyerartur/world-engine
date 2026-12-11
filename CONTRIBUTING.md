@@ -6,6 +6,7 @@ Contributions to World Engine are welcome.
 
 Requirements:
 
+- CMake 3.20 or newer
 - GNAT
 - GPRbuild
 - Alire
@@ -21,7 +22,8 @@ cd world-engine
 Build the project:
 
 ```bash
-alr build
+cmake -S . -B build
+cmake --build build --parallel
 ```
 
 ## Coding conventions

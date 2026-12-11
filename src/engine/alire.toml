@@ -1,0 +1,9 @@
+name = "world_engine"
+description = "A modular planetary evolution and geological simulation library"
+version = "0.1.0-dev"
+
+authors = ["Geyer Artur"]
+maintainers = ["Geyer Artur <contact@geyerartur.com>"]
+licenses = "MIT"
+website = ""
+tags = []

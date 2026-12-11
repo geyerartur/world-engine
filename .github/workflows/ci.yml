@@ -23,8 +23,11 @@ jobs:
         with:
           crates: gnat_native gprbuild
 
-      #- name: Build
-      #  run: alr build
+      - name: Configure CMake
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build --parallel
 
       # Enable when the test project is implemented.
       # - name: Test
